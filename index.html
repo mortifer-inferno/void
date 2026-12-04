@@ -905,13 +905,12 @@ document.querySelector(
     Video is muted so browsers allow
     autoplay.
 
-    We don't simply let the video play
-    independently.
-
-    Scroll controls its TIME.
+    We call play() to trigger buffering,
+    then the rAF loop scrubs currentTime
+    based on scroll position.
 */
 
-video.pause();
+video.play().catch(() => {});
 
 
 let targetTime = 0;
@@ -983,7 +982,6 @@ function updateVideo(){
     requestAnimationFrame(
         updateVideo
     );
-
 }
 
 updateVideo();
@@ -1677,4 +1675,4 @@ window.addEventListener(
 </script>
 
 </body>
-</html>
+</html>   
