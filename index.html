@@ -1672,6 +1672,15 @@ window.addEventListener(
     }
 );
 
+
+    //checking if video is loded
+    video.addEventListener("error", () => {
+    console.error("Video error:", video.error);
+});
+video.addEventListener("loadeddata", () => {
+    console.log("Video loaded, duration:", video.duration);
+});   
+
 </script>
 
 </body>
