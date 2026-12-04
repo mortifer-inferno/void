@@ -2,602 +2,855 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 
 <title>VOID // 01</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
-:root {
-    --white: #f2f0ed;
-    --muted: #817d7e;
-    --line: rgba(255,255,255,.16);
-    --red: #ff3030;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+html{
+    background:#030303;
 }
 
-html {
-    background: #020202;
+body{
+    background:#030303;
+    color:#fff;
+    font-family:Inter,Arial,sans-serif;
+    overflow-x:hidden;
 }
 
-body {
-    background: #020202;
-    color: var(--white);
-    font-family: Inter, sans-serif;
-    overflow-x: hidden;
-    cursor: none;
+body::-webkit-scrollbar{
+    width:4px;
 }
 
-canvas {
-    display: block;
+body::-webkit-scrollbar-thumb{
+    background:#555;
 }
 
-#webgl {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
+
+/* =====================================================
+   EXPERIENCE
+===================================================== */
+
+#experience{
+    height:700vh;
 }
 
-#webgl canvas {
-    width: 100%;
-    height: 100%;
+.viewport{
+    position:sticky;
+    top:0;
+
+    width:100%;
+    height:100vh;
+
+    overflow:hidden;
+
+    background:#020202;
 }
 
-.vignette {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    pointer-events: none;
+
+/* =====================================================
+   CINEMATIC VIDEO
+===================================================== */
+
+.video-world{
+    position:absolute;
+
+    inset:-4%;
+
+    z-index:1;
+
+    overflow:hidden;
+
+    background:#020202;
+}
+
+.video-world video{
+    position:absolute;
+
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+    left:0;
+    top:0;
+
+    filter:
+        brightness(.62)
+        contrast(1.18)
+        saturate(.72);
+
+    transform:
+        scale(1.03);
+
+    will-change:
+        transform,
+        filter;
+}
+
+
+/* =====================================================
+   CINEMATIC COLOR
+===================================================== */
+
+.color-grade{
+    position:absolute;
+    inset:0;
+
+    z-index:3;
+
+    pointer-events:none;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(0,0,0,.55),
+            transparent 35%,
+            transparent 65%,
+            rgba(0,0,0,.5)
+        ),
+        linear-gradient(
+            180deg,
+            rgba(0,0,0,.35),
+            transparent 35%,
+            rgba(0,0,0,.75)
+        );
+
+    mix-blend-mode:multiply;
+}
+
+
+/* =====================================================
+   FOG
+===================================================== */
+
+.fog{
+    position:absolute;
+    inset:-20%;
+
+    z-index:4;
+
+    pointer-events:none;
+
     background:
         radial-gradient(
-            ellipse at center,
-            transparent 25%,
-            rgba(0,0,0,.18) 55%,
-            rgba(0,0,0,.88) 100%
+            ellipse at 50% 55%,
+            rgba(255,255,255,.09),
+            transparent 40%
+        ),
+        radial-gradient(
+            ellipse at 30% 70%,
+            rgba(255,255,255,.07),
+            transparent 35%
         );
+
+    opacity:.8;
+
+    animation:
+        fogMove 16s ease-in-out infinite alternate;
 }
 
-.grain {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    pointer-events: none;
-    opacity: .045;
-    background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+@keyframes fogMove{
+
+    from{
+        transform:
+            translate3d(-2%,1%,0)
+            scale(1);
+    }
+
+    to{
+        transform:
+            translate3d(3%,-2%,0)
+            scale(1.08);
+    }
+
 }
 
-.cursor {
-    position: fixed;
-    width: 6px;
-    height: 6px;
-    background: white;
-    border-radius: 50%;
-    z-index: 100;
-    pointer-events: none;
-    mix-blend-mode: difference;
+
+/* =====================================================
+   THREE.JS
+===================================================== */
+
+#webgl{
+    position:absolute;
+    inset:0;
+
+    z-index:5;
+
+    pointer-events:none;
 }
 
-.cursor-ring {
-    position: fixed;
-    width: 38px;
-    height: 38px;
-    border: 1px solid rgba(255,255,255,.5);
-    border-radius: 50%;
-    z-index: 99;
-    pointer-events: none;
-}
 
-/* ---------------------------------------------------------
-   SCROLL SPACE
---------------------------------------------------------- */
-
-#journey {
-    position: relative;
-    height: 650vh;
-}
-
-.viewport {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-}
-
-/* ---------------------------------------------------------
+/* =====================================================
    HUD
---------------------------------------------------------- */
+===================================================== */
 
-.hud {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    pointer-events: none;
+.hud{
+    position:absolute;
+    inset:0;
+
+    z-index:20;
+
+    pointer-events:none;
 }
 
-.top-left {
-    position: absolute;
-    top: 28px;
-    left: 32px;
+
+/* TOP */
+
+.top{
+    position:absolute;
+
+    top:28px;
+    left:32px;
+    right:32px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
 }
 
-.logo {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .35em;
+.code{
+    font-size:11px;
+
+    font-weight:600;
+
+    letter-spacing:.35em;
 }
 
-.status {
-    margin-top: 10px;
-    color: #777;
-    font-size: 8px;
-    letter-spacing: .25em;
-    text-transform: uppercase;
+.status{
+    margin-top:9px;
+
+    color:#888;
+
+    font-size:8px;
+
+    letter-spacing:.24em;
+
+    text-transform:uppercase;
 }
 
-.status b {
-    color: var(--red);
+.status span{
+    color:#ff3434;
 }
 
-.top-right {
-    position: absolute;
-    top: 28px;
-    right: 32px;
-    text-align: right;
-    color: #666;
-    font-size: 8px;
-    line-height: 1.8;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-}
 
-.bottom-left {
-    position: absolute;
-    left: 32px;
-    bottom: 30px;
-    color: #555;
-    font-size: 8px;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-}
+/* =====================================================
+   READABLE CARDS
+===================================================== */
 
-.bottom-right {
-    position: absolute;
-    right: 32px;
-    bottom: 30px;
-    color: #777;
-    font-size: 8px;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-}
+.card{
+    position:absolute;
 
-/* ---------------------------------------------------------
-   FLOATING INFORMATION CARDS
---------------------------------------------------------- */
+    width:240px;
 
-.info-card {
-    position: absolute;
-    z-index: 25;
-    width: 190px;
-    padding: 17px;
+    padding:22px 20px;
 
-    border: 1px solid rgba(255,255,255,.13);
-    background: rgba(5,5,5,.22);
-    backdrop-filter: blur(12px);
+    border:
+        1px solid
+        rgba(255,255,255,.22);
 
-    color: white;
+    background:
+        rgba(7,7,7,.82);
 
-    pointer-events: auto;
+    backdrop-filter:
+        blur(18px);
 
-    transform-style: preserve-3d;
+    -webkit-backdrop-filter:
+        blur(18px);
+
+    box-shadow:
+        0 20px 70px
+        rgba(0,0,0,.45);
+
+    color:white;
+
+    pointer-events:auto;
+
     transition:
-        border-color .4s,
-        background .4s,
+        border-color .3s,
+        background .3s,
         transform .4s;
 }
 
-.info-card:hover {
-    border-color: rgba(255,255,255,.4);
-    background: rgba(20,20,20,.42);
+.card:hover{
+
+    border-color:
+        rgba(255,255,255,.55);
+
+    background:
+        rgba(15,15,15,.92);
+
+    transform:
+        translateY(-5px);
 }
 
-.info-card .number {
-    color: #777;
-    font-size: 8px;
-    letter-spacing: .25em;
-    margin-bottom: 12px;
+
+/* CARD POSITIONS */
+
+.card.one{
+    left:5%;
+    top:22%;
 }
 
-.info-card h3 {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .04em;
-    margin-bottom: 7px;
+.card.two{
+    right:5%;
+    top:29%;
 }
 
-.info-card p {
-    color: #858181;
-    font-size: 9px;
-    line-height: 1.65;
+.card.three{
+    left:7%;
+    bottom:19%;
 }
 
-.card-line {
-    width: 25px;
-    height: 1px;
-    background: #fff;
-    margin-top: 13px;
-    opacity: .4;
+.card.four{
+    right:7%;
+    bottom:15%;
 }
 
-.card-1 {
-    top: 22%;
-    left: 5%;
+
+/* CARD CONTENT */
+
+.card-number{
+    color:#aaa;
+
+    font-size:9px;
+
+    letter-spacing:.25em;
+
+    margin-bottom:15px;
 }
 
-.card-2 {
-    top: 31%;
-    right: 5%;
+.card h2{
+
+    font-size:16px;
+
+    font-weight:600;
+
+    letter-spacing:-.02em;
+
+    margin-bottom:10px;
+
 }
 
-.card-3 {
-    bottom: 22%;
-    left: 7%;
+.card p{
+
+    color:#b7b3b0;
+
+    font-size:11px;
+
+    line-height:1.7;
+
 }
 
-.card-4 {
-    bottom: 17%;
-    right: 7%;
+.card-line{
+
+    width:34px;
+    height:1px;
+
+    background:#fff;
+
+    margin-top:17px;
+
+    opacity:.5;
+
 }
 
-/* ---------------------------------------------------------
+
+/* =====================================================
    CENTER MESSAGE
---------------------------------------------------------- */
+===================================================== */
 
-.message {
-    position: absolute;
-    z-index: 24;
+.center{
 
-    left: 50%;
-    top: 50%;
+    position:absolute;
 
-    transform: translate(-50%, -50%);
+    left:50%;
+    top:50%;
 
-    text-align: center;
-    pointer-events: none;
+    transform:
+        translate(-50%,-50%);
+
+    text-align:center;
+
+    opacity:.9;
+
 }
 
-.message h1 {
-    font-size: clamp(3.8rem, 11vw, 12rem);
-    line-height: .75;
-    letter-spacing: -.11em;
-    font-weight: 900;
+.center h1{
+
+    font-size:
+        clamp(
+            3rem,
+            8vw,
+            9rem
+        );
+
+    font-weight:700;
+
+    letter-spacing:-.09em;
+
+    line-height:.8;
 
     text-shadow:
-        0 0 50px rgba(255,255,255,.1);
+        0 10px 80px
+        rgba(0,0,0,.9);
+
 }
 
-.message p {
-    margin-top: 28px;
-    color: #999;
-    font-size: 9px;
-    letter-spacing: .45em;
-    text-transform: uppercase;
+.center p{
+
+    margin-top:24px;
+
+    color:#aaa;
+
+    font-size:9px;
+
+    letter-spacing:.38em;
+
+    text-transform:uppercase;
+
 }
 
-/* ---------------------------------------------------------
-   SCROLL PROMPT
---------------------------------------------------------- */
 
-.scroll-prompt {
-    position: absolute;
-    left: 50%;
-    bottom: 28px;
+/* =====================================================
+   DEPTH HUD
+===================================================== */
 
-    transform: translateX(-50%);
+.depth{
 
-    color: #777;
-    font-size: 8px;
-    letter-spacing: .3em;
-    text-transform: uppercase;
+    position:absolute;
 
-    text-align: center;
+    left:32px;
+    bottom:28px;
+
+    color:#777;
+
+    font-size:8px;
+
+    letter-spacing:.2em;
+
 }
 
-.scroll-line {
-    width: 1px;
-    height: 50px;
-    margin: 12px auto 0;
-    background: linear-gradient(#fff, transparent);
+.depth strong{
+
+    color:#fff;
+
+    font-weight:500;
+
 }
 
-/* ---------------------------------------------------------
+
+/* =====================================================
+   SCROLL INDICATOR
+===================================================== */
+
+.scroll{
+
+    position:absolute;
+
+    left:50%;
+    bottom:27px;
+
+    transform:
+        translateX(-50%);
+
+    text-align:center;
+
+    color:#888;
+
+    font-size:8px;
+
+    letter-spacing:.3em;
+
+}
+
+.scroll-line{
+
+    width:1px;
+
+    height:48px;
+
+    margin:12px auto 0;
+
+    background:
+        linear-gradient(
+            #fff,
+            transparent
+        );
+
+}
+
+
+/* =====================================================
    FOOTER
---------------------------------------------------------- */
+===================================================== */
 
-footer {
-    position: relative;
-    z-index: 50;
+footer{
 
-    min-height: 38vh;
+    height:35vh;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    background:#020202;
 
-    background: #020202;
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
 }
 
-.footer-inner {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+.footer{
 
-    color: #888;
-    font-size: 10px;
-    letter-spacing: .2em;
-    text-transform: uppercase;
+    display:flex;
+
+    align-items:center;
+
+    gap:20px;
+
+    color:#aaa;
+
+    font-size:10px;
+
+    letter-spacing:.18em;
+
+    text-transform:uppercase;
+
 }
 
-.footer-inner a {
-    color: #fff;
-    text-decoration: none;
-    transition: .3s;
+.footer a{
+
+    color:#fff;
+
+    text-decoration:none;
+
+    transition:.3s;
+
 }
 
-.footer-inner a:hover {
-    color: var(--red);
+.footer a:hover{
+
+    color:#ff3535;
+
 }
 
-.divider {
-    width: 25px;
-    height: 1px;
-    background: #444;
+.divider{
+
+    width:28px;
+
+    height:1px;
+
+    background:#444;
+
 }
 
-/* ---------------------------------------------------------
+
+/* =====================================================
    MOBILE
---------------------------------------------------------- */
+===================================================== */
 
-@media (max-width: 700px) {
+@media(max-width:700px){
 
-    body {
-        cursor: auto;
+    .top{
+
+        top:18px;
+        left:18px;
+        right:18px;
+
     }
 
-    .cursor,
-    .cursor-ring {
-        display: none;
+    .card{
+
+        width:165px;
+
+        padding:15px;
+
     }
 
-    .top-left {
-        left: 18px;
-        top: 18px;
+    .card h2{
+
+        font-size:12px;
+
     }
 
-    .top-right {
-        right: 18px;
-        top: 18px;
+    .card p{
+
+        font-size:9px;
+
     }
 
-    .info-card {
-        width: 145px;
-        padding: 12px;
+    .card.one{
+        left:3%;
+        top:20%;
     }
 
-    .info-card p {
-        font-size: 8px;
+    .card.two{
+        right:3%;
+        top:27%;
     }
 
-    .card-1 {
-        top: 18%;
-        left: 4%;
+    .card.three{
+        left:3%;
+        bottom:18%;
     }
 
-    .card-2 {
-        top: 28%;
-        right: 4%;
+    .card.four{
+        right:3%;
+        bottom:13%;
     }
 
-    .card-3 {
-        bottom: 22%;
-        left: 4%;
+    .center h1{
+
+        font-size:19vw;
+
     }
 
-    .card-4 {
-        bottom: 14%;
-        right: 4%;
+    .footer{
+
+        flex-direction:column;
+
+        gap:14px;
+
     }
 
-    .message h1 {
-        font-size: 20vw;
-    }
-
-    .footer-inner {
-        flex-direction: column;
-        gap: 14px;
-    }
 }
+
 </style>
 </head>
 
+
 <body>
 
-<div id="webgl"></div>
 
-<div class="vignette"></div>
-<div class="grain"></div>
+<section id="experience">
 
-<div class="cursor"></div>
-<div class="cursor-ring"></div>
+<div class="viewport">
 
 
-<section id="journey">
+    <!-- ================================================
+         MOVING WORLD
+    ================================================= -->
 
-    <div class="viewport">
+    <div class="video-world">
 
-        <!-- HUD -->
+        <video
+            id="worldVideo"
+            src="scene.mp4"
+            poster="scene-poster.jpg"
+            muted
+            playsinline
+            preload="auto"
+        ></video>
 
-        <div class="hud">
+    </div>
 
-            <div class="top-left">
 
-                <div class="logo">
+    <div class="color-grade"></div>
+
+    <div class="fog"></div>
+
+
+    <!-- ================================================
+         THREE.JS FOREGROUND
+    ================================================= -->
+
+    <div id="webgl"></div>
+
+
+    <!-- ================================================
+         UI
+    ================================================= -->
+
+    <div class="hud">
+
+
+        <div class="top">
+
+            <div>
+
+                <div class="code">
                     VOID // 01
                 </div>
 
                 <div class="status">
-                    SIGNAL <b>●</b> DETECTED
+                    SIGNAL
+                    <span>●</span>
+                    DETECTED
                 </div>
 
             </div>
 
 
-            <div class="top-right">
+            <div class="status">
 
                 UNKNOWN REGION<br>
                 SECTOR 084<br>
-                ATMOSPHERE: STABLE
-
-            </div>
-
-
-            <div class="bottom-left">
-
-                DEPTH:
-                <span id="depth">000</span>
-
-            </div>
-
-
-            <div class="bottom-right">
-
-                POSITION:
-                <span id="position">A-01</span>
-
-            </div>
-
-
-            <!-- CARDS -->
-
-            <div class="info-card card-1">
-
-                <div class="number">
-                    01 / STRUCTURE
-                </div>
-
-                <h3>
-                    THE COLOSSUS
-                </h3>
-
-                <p>
-                    A structure suspended beyond
-                    measurable scale.
-                </p>
-
-                <div class="card-line"></div>
-
-            </div>
-
-
-            <div class="info-card card-2">
-
-                <div class="number">
-                    02 / SIGNAL
-                </div>
-
-                <h3>
-                    UNKNOWN FREQUENCY
-                </h3>
-
-                <p>
-                    Something beneath the ruins
-                    continues to transmit.
-                </p>
-
-                <div class="card-line"></div>
-
-            </div>
-
-
-            <div class="info-card card-3">
-
-                <div class="number">
-                    03 / TERRAIN
-                </div>
-
-                <h3>
-                    ZERO GRAVITY
-                </h3>
-
-                <p>
-                    Debris remains suspended
-                    where gravity should exist.
-                </p>
-
-                <div class="card-line"></div>
-
-            </div>
-
-
-            <div class="info-card card-4">
-
-                <div class="number">
-                    04 / GATE
-                </div>
-
-                <h3>
-                    THE THRESHOLD
-                </h3>
-
-                <p>
-                    No record exists of what
-                    lies beyond the light.
-                </p>
-
-                <div class="card-line"></div>
-
-            </div>
-
-
-            <!-- CENTER -->
-
-            <div class="message">
-
-                <h1 id="mainTitle">
-                    VOID
-                </h1>
-
-                <p id="mainSubtitle">
-                    enter the unknown
-                </p>
-
-            </div>
-
-
-            <div class="scroll-prompt">
-
-                SCROLL TO EXPLORE
-
-                <div class="scroll-line"></div>
+                ATMOSPHERE STABLE
 
             </div>
 
         </div>
 
+
+        <!-- ============================================
+             CARD 01
+        ============================================= -->
+
+        <article class="card one">
+
+            <div class="card-number">
+                01 / STRUCTURE
+            </div>
+
+            <h2>
+                THE COLOSSUS
+            </h2>
+
+            <p>
+                A colossal structure suspended
+                beyond measurable scale.
+                Its origin remains unknown.
+            </p>
+
+            <div class="card-line"></div>
+
+        </article>
+
+
+        <!-- ============================================
+             CARD 02
+        ============================================= -->
+
+        <article class="card two">
+
+            <div class="card-number">
+                02 / SIGNAL
+            </div>
+
+            <h2>
+                UNKNOWN FREQUENCY
+            </h2>
+
+            <p>
+                A repeating transmission has been
+                detected beneath the ruins.
+                It has never stopped.
+            </p>
+
+            <div class="card-line"></div>
+
+        </article>
+
+
+        <!-- ============================================
+             CARD 03
+        ============================================= -->
+
+        <article class="card three">
+
+            <div class="card-number">
+                03 / TERRAIN
+            </div>
+
+            <h2>
+                ZERO GRAVITY
+            </h2>
+
+            <p>
+                Broken fragments remain suspended
+                in the atmosphere as if gravity
+                has been switched off.
+            </p>
+
+            <div class="card-line"></div>
+
+        </article>
+
+
+        <!-- ============================================
+             CARD 04
+        ============================================= -->
+
+        <article class="card four">
+
+            <div class="card-number">
+                04 / THRESHOLD
+            </div>
+
+            <h2>
+                THE GATE
+            </h2>
+
+            <p>
+                The light ahead appears to be
+                an entrance rather than an object.
+                No return signal exists.
+            </p>
+
+            <div class="card-line"></div>
+
+        </article>
+
+
+        <!-- ============================================
+             CENTER
+        ============================================= -->
+
+        <div class="center">
+
+            <h1 id="title">
+                VOID
+            </h1>
+
+            <p id="subtitle">
+                enter the unknown
+            </p>
+
+        </div>
+
+
+        <div class="depth">
+
+            DEPTH:
+
+            <strong id="depth">
+                000
+            </strong>
+
+        </div>
+
+
+        <div class="scroll">
+
+            SCROLL TO EXPLORE
+
+            <div class="scroll-line"></div>
+
+        </div>
+
+
     </div>
+
+</div>
 
 </section>
 
 
+<!-- ================================================
+     FOOTER
+================================================= -->
+
 <footer>
 
-    <div class="footer-inner">
+    <div class="footer">
 
         <span>
             crafted by MORTIFER
@@ -608,7 +861,7 @@ footer {
         <a
             href="https://mortifer-inferno.github.io/Portfolio/"
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
         >
             View portfolio ↗
         </a>
@@ -626,7 +879,10 @@ import * as THREE from
 import gsap from
 "https://esm.sh/gsap@3.13.0";
 
-import { ScrollTrigger } from
+import {
+    ScrollTrigger
+}
+from
 "https://esm.sh/gsap@3.13.0/ScrollTrigger";
 
 
@@ -635,633 +891,58 @@ gsap.registerPlugin(
 );
 
 
-/* =========================================================
-   THREE SETUP
-========================================================= */
+/* =====================================================
+   VIDEO
+===================================================== */
 
-const isMobile =
-    window.innerWidth < 700;
-
-
-const renderer =
-    new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance"
-    });
-
-
-renderer.setPixelRatio(
-    Math.min(
-        window.devicePixelRatio,
-        isMobile ? 1.25 : 2
-    )
+const video =
+document.querySelector(
+    "#worldVideo"
 );
-
-
-renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-);
-
-
-renderer.outputColorSpace =
-    THREE.SRGBColorSpace;
-
-
-document
-    .querySelector("#webgl")
-    .appendChild(
-        renderer.domElement
-    );
-
-
-const scene =
-    new THREE.Scene();
-
-
-scene.fog =
-    new THREE.FogExp2(
-        0x030303,
-        .028
-    );
-
-
-const camera =
-    new THREE.PerspectiveCamera(
-        62,
-        window.innerWidth /
-        window.innerHeight,
-        .1,
-        200
-    );
-
-
-camera.position.set(
-    0,
-    0,
-    5
-);
-
-
-/* =========================================================
-   LIGHT
-========================================================= */
-
-scene.add(
-    new THREE.AmbientLight(
-        0xffffff,
-        .45
-    )
-);
-
-
-const redLight =
-    new THREE.PointLight(
-        0xff2020,
-        20,
-        50
-    );
-
-redLight.position.set(
-    5,
-    3,
-    -5
-);
-
-scene.add(redLight);
-
-
-const whiteLight =
-    new THREE.PointLight(
-        0xffffff,
-        18,
-        45
-    );
-
-whiteLight.position.set(
-    0,
-    5,
-    -15
-);
-
-scene.add(whiteLight);
-
-
-/* =========================================================
-   LOAD IMAGE
-========================================================= */
-
-const textureLoader =
-    new THREE.TextureLoader();
-
-
-const worldTexture =
-    textureLoader.load(
-        "./scene.png"
-    );
-
-
-worldTexture.colorSpace =
-    THREE.SRGBColorSpace;
-
-
-/* =========================================================
-   WORLD
-========================================================= */
-
-const world =
-    new THREE.Group();
-
-scene.add(world);
 
 
 /*
-    The original image is placed
-    deep inside the world as a
-    distant environmental layer.
+    Video is muted so browsers allow
+    autoplay.
 
-    We DON'T continuously scale
-    the whole image.
+    We don't simply let the video play
+    independently.
 
-    Instead the camera moves
-    through independently placed
-    objects in front of it.
+    Scroll controls its TIME.
 */
 
+video.pause();
 
-const background =
-    new THREE.Mesh(
-        new THREE.PlaneGeometry(
-            80,
-            45
-        ),
-        new THREE.MeshBasicMaterial({
-            map: worldTexture,
-            transparent: true,
-            depthWrite: false
-        })
-    );
 
-
-background.position.set(
-    0,
-    1,
-    -35
-);
-
-
-world.add(background);
-
-
-/* =========================================================
-   ATMOSPHERIC BACKGROUND PLANES
-========================================================= */
-
-function makeAtmosphere(
-    z,
-    opacity,
-    scale
-){
-
-    const mesh =
-        new THREE.Mesh(
-            new THREE.PlaneGeometry(
-                70,
-                40
-            ),
-            new THREE.MeshBasicMaterial({
-                color: 0x111116,
-                transparent: true,
-                opacity,
-                depthWrite: false
-            })
-        );
-
-    mesh.position.z = z;
-
-    mesh.scale.set(
-        scale,
-        scale,
-        scale
-    );
-
-    world.add(mesh);
-
-    return mesh;
-}
-
-
-makeAtmosphere(
-    -27,
-    .16,
-    1
-);
-
-makeAtmosphere(
-    -18,
-    .08,
-    1.2
-);
-
-
-/* =========================================================
-   FLOATING ROCKS
-========================================================= */
-
-const rocks =
-new THREE.Group();
-
-world.add(rocks);
-
-
-function createRock(
-    x,
-    y,
-    z,
-    scale,
-    rotation
-){
-
-    const geometry =
-        new THREE.IcosahedronGeometry(
-            1,
-            1
-        );
-
-
-    const material =
-        new THREE.MeshStandardMaterial({
-            color: 0x111112,
-            roughness: .92,
-            metalness: .05
-        });
-
-
-    const rock =
-        new THREE.Mesh(
-            geometry,
-            material
-        );
-
-
-    rock.position.set(
-        x,
-        y,
-        z
-    );
-
-
-    rock.scale.setScalar(
-        scale
-    );
-
-
-    rock.rotation.set(
-        rotation,
-        rotation*.7,
-        rotation*.3
-    );
-
-
-    rocks.add(
-        rock
-    );
-
-
-    return rock;
-}
-
-
-/*
-    Foreground rocks are deliberately
-    close to the camera.
-
-    This creates actual parallax.
-*/
-
-const rockList = [
-
-    [-5,  2, -3, 1.1, .7],
-    [ 4, -1, -4, .8, 1.4],
-    [-3, -2, -7, .65, 2],
-    [ 5,  2, -9, 1.4, .4],
-    [-6, -1, -12, 1.8, 1.2],
-    [ 3,  3, -15, .9, 2.3],
-    [-4,  3, -20, 1.3, .9],
-    [ 6, -2, -23, 1.5, 1.7]
-];
-
-
-rockList.forEach(
-    r => createRock(...r)
-);
-
-
-/* =========================================================
-   FLOATING DEBRIS
-========================================================= */
-
-const debris =
-new THREE.Group();
-
-world.add(debris);
-
-
-const debrisGeometry =
-new THREE.TetrahedronGeometry(
-    .12,
-    0
-);
-
-
-const debrisMaterial =
-new THREE.MeshBasicMaterial({
-    color: 0x9b9692,
-    transparent: true,
-    opacity: .55
-});
-
-
-for(
-    let i=0;
-    i<(isMobile ? 90 : 180);
-    i++
-){
-
-    const d =
-        new THREE.Mesh(
-            debrisGeometry,
-            debrisMaterial.clone()
-        );
-
-
-    d.position.set(
-        (Math.random()-.5)*22,
-        (Math.random()-.5)*13,
-        -Math.random()*30
-    );
-
-
-    const s =
-        Math.random()*.8+.1;
-
-
-    d.scale.setScalar(
-        s
-    );
-
-
-    d.rotation.set(
-        Math.random()*Math.PI,
-        Math.random()*Math.PI,
-        Math.random()*Math.PI
-    );
-
-
-    d.userData.speed =
-        Math.random()*.5+.2;
-
-
-    debris.add(d);
-}
-
-
-/* =========================================================
-   PARTICLE DUST
-========================================================= */
-
-const particleCount =
-    isMobile ? 600 : 1400;
-
-
-const particleGeometry =
-    new THREE.BufferGeometry();
-
-
-const positions =
-    new Float32Array(
-        particleCount * 3
-    );
-
-
-for(
-    let i=0;
-    i<particleCount;
-    i++
-){
-
-    positions[i*3] =
-        (Math.random()-.5)*35;
-
-    positions[i*3+1] =
-        (Math.random()-.5)*22;
-
-    positions[i*3+2] =
-        -Math.random()*50;
-
-}
-
-
-particleGeometry.setAttribute(
-    "position",
-    new THREE.BufferAttribute(
-        positions,
-        3
-    )
-);
-
-
-const particleMaterial =
-    new THREE.PointsMaterial({
-        color: 0xc8c3c0,
-        size: isMobile ? .025 : .035,
-        transparent: true,
-        opacity: .55,
-        depthWrite: false
-    });
-
-
-const particles =
-    new THREE.Points(
-        particleGeometry,
-        particleMaterial
-    );
-
-
-world.add(
-    particles
-);
-
-
-/* =========================================================
-   PORTAL
-========================================================= */
-
-const portal =
-    new THREE.Group();
-
-
-portal.position.set(
-    0,
-    -1.4,
-    -17
-);
-
-
-world.add(
-    portal
-);
-
-
-const portalOuter =
-    new THREE.Mesh(
-        new THREE.TorusGeometry(
-            2.2,
-            .055,
-            12,
-            100
-        ),
-        new THREE.MeshBasicMaterial({
-            color: 0xffffff,
-            transparent: true,
-            opacity: .9
-        })
-    );
-
-
-portal.add(
-    portalOuter
-);
-
-
-const portalInner =
-    new THREE.Mesh(
-        new THREE.CircleGeometry(
-            2.1,
-            64
-        ),
-        new THREE.MeshBasicMaterial({
-            color: 0xffffff,
-            transparent: true,
-            opacity: .045,
-            side: THREE.DoubleSide
-        })
-    );
-
-
-portalInner.position.z = -.04;
-
-
-portal.add(
-    portalInner
-);
-
-
-const portalGlow =
-    new THREE.PointLight(
-        0xffffff,
-        30,
-        18
-    );
-
-
-portal.add(
-    portalGlow
-);
-
-
-/* =========================================================
-   GIANT ORBITAL RINGS
-========================================================= */
-
-const rings =
-    new THREE.Group();
-
-
-rings.position.set(
-    0,
-    2,
-    -24
-);
-
-
-world.add(
-    rings
-);
-
-
-for(
-    let i=0;
-    i<4;
-    i++
-){
-
-    const ring =
-        new THREE.Mesh(
-            new THREE.TorusGeometry(
-                6 + i*1.2,
-                .025,
-                8,
-                160
-            ),
-            new THREE.MeshBasicMaterial({
-                color:
-                    i % 2
-                    ? 0xffffff
-                    : 0xff3838,
-                transparent: true,
-                opacity: .35
-            })
-        );
-
-
-    ring.rotation.x =
-        Math.PI*.25 +
-        i*.15;
-
-
-    ring.rotation.y =
-        i*.35;
-
-
-    rings.add(
-        ring
-    );
-
-}
-
-
-/* =========================================================
-   CAMERA JOURNEY
-========================================================= */
-
-const journeyState = {
-    progress: 0
-};
+let targetTime = 0;
 
 
 ScrollTrigger.create({
 
-    trigger: "#journey",
+    trigger:"#experience",
 
-    start: "top top",
+    start:"top top",
 
-    end: "bottom bottom",
+    end:"bottom bottom",
 
-    scrub: 1,
+    scrub:true,
 
-    onUpdate: self => {
+    onUpdate:self=>{
 
-        journeyState.progress =
-            self.progress;
+        if(video.duration){
+
+            targetTime =
+                self.progress *
+                video.duration;
+
+        }
 
         document.querySelector(
             "#depth"
         ).textContent =
             String(
                 Math.floor(
-                    self.progress * 999
+                    self.progress*999
                 )
             ).padStart(
                 3,
@@ -1274,169 +955,317 @@ ScrollTrigger.create({
 
 
 /*
-    CAMERA PATH
+    Smoothly seek the video.
 
-    This is the important part.
-
-    The image isn't zooming.
-
-    The CAMERA is moving through
-    the scene.
+    This is what makes the video feel
+    physically connected to scrolling.
 */
 
-const cameraTimeline =
-    gsap.timeline({
+function updateVideo(){
 
-        scrollTrigger: {
+    if(
+        video.readyState >= 2 &&
+        Number.isFinite(
+            video.duration
+        )
+    ){
 
-            trigger: "#journey",
-
-            start: "top top",
-
-            end: "bottom bottom",
-
-            scrub: 1.3
-
-        }
-
-    });
+        const difference =
+            targetTime -
+            video.currentTime;
 
 
-/* START */
+        video.currentTime +=
+            difference * .075;
 
-cameraTimeline.to(
-    camera.position,
-    {
-        x: 0,
-        y: .2,
-        z: 5,
-
-        duration: 1
     }
+
+    requestAnimationFrame(
+        updateVideo
+    );
+
+}
+
+updateVideo();
+
+
+/* =====================================================
+   THREE.JS
+===================================================== */
+
+const renderer =
+new THREE.WebGLRenderer({
+
+    alpha:true,
+
+    antialias:true,
+
+    powerPreference:
+        "high-performance"
+
+});
+
+
+renderer.setPixelRatio(
+    Math.min(
+        window.devicePixelRatio,
+        1.75
+    )
 );
 
 
-/* FLOAT BETWEEN ROCKS */
-
-cameraTimeline.to(
-    camera.position,
-    {
-        x: -1.2,
-        y: .8,
-        z: 1,
-
-        duration: 1,
-
-        ease: "none"
-    }
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
 );
 
 
-/* DESCEND */
+document
+    .querySelector("#webgl")
+    .appendChild(
+        renderer.domElement
+    );
 
-cameraTimeline.to(
-    camera.position,
-    {
-        x: 1.4,
-        y: -1,
-        z: -4,
 
-        duration: 1,
+const scene =
+new THREE.Scene();
 
-        ease: "none"
-    }
+
+const camera =
+new THREE.PerspectiveCamera(
+
+    60,
+
+    window.innerWidth /
+    window.innerHeight,
+
+    .1,
+
+    100
+
 );
 
 
-/* APPROACH PORTAL */
+camera.position.z =
+    5;
 
-cameraTimeline.to(
-    camera.position,
-    {
-        x: 0,
-        y: -.8,
-        z: -10,
 
-        duration: 1,
+/* =====================================================
+   LIGHT
+===================================================== */
 
-        ease: "power1.inOut"
-    }
+scene.add(
+    new THREE.AmbientLight(
+        0xffffff,
+        .3
+    )
 );
 
 
-/* PASS THROUGH PORTAL */
+const red =
+new THREE.PointLight(
+    0xff2020,
+    18,
+    30
+);
 
-cameraTimeline.to(
-    camera.position,
-    {
-        x: 0,
-        y: -.2,
-        z: -20,
+red.position.set(
+    3,
+    2,
+    -5
+);
 
-        duration: 1,
+scene.add(red);
 
-        ease: "power2.in"
-    }
+
+/* =====================================================
+   FLOATING DEBRIS
+===================================================== */
+
+const debris =
+new THREE.Group();
+
+scene.add(
+    debris
 );
 
 
-/* DEEP WORLD */
-
-cameraTimeline.to(
-    camera.position,
-    {
-        x: -2,
-        y: 2,
-        z: -29,
-
-        duration: 1,
-
-        ease: "none"
-    }
+const rockGeometry =
+new THREE.IcosahedronGeometry(
+    .12,
+    1
 );
 
 
-/* FINAL FALL */
+const rockMaterial =
+new THREE.MeshStandardMaterial({
 
-cameraTimeline.to(
-    camera.position,
-    {
-        x: 2,
-        y: -3,
-        z: -38,
+    color:0x242323,
 
-        duration: 1,
+    roughness:.9,
 
-        ease: "power3.in"
-    }
+    metalness:.05
+
+});
+
+
+const rocks = [];
+
+
+for(
+    let i=0;
+    i<140;
+    i++
+){
+
+    const rock =
+        new THREE.Mesh(
+            rockGeometry,
+            rockMaterial.clone()
+        );
+
+
+    rock.position.set(
+
+        (Math.random()-.5)*18,
+
+        (Math.random()-.5)*11,
+
+        -Math.random()*35
+
+    );
+
+
+    const size =
+        Math.random()*.8+.1;
+
+
+    rock.scale.setScalar(
+        size
+    );
+
+
+    rock.rotation.set(
+
+        Math.random()*Math.PI,
+
+        Math.random()*Math.PI,
+
+        Math.random()*Math.PI
+
+    );
+
+
+    rock.userData.speed =
+        Math.random()*.8+.2;
+
+
+    debris.add(rock);
+
+    rocks.push(rock);
+
+}
+
+
+/* =====================================================
+   PARTICLES
+===================================================== */
+
+const count =
+    window.innerWidth < 700
+    ? 500
+    : 1200;
+
+
+const geometry =
+new THREE.BufferGeometry();
+
+
+const positions =
+new Float32Array(
+    count*3
 );
 
 
-/* =========================================================
-   CAMERA LOOKING
-========================================================= */
+for(
+    let i=0;
+    i<count;
+    i++
+){
 
-const lookTarget =
-new THREE.Vector3();
+    positions[i*3] =
+        (Math.random()-.5)*25;
 
+    positions[i*3+1] =
+        (Math.random()-.5)*15;
+
+    positions[i*3+2] =
+        -Math.random()*45;
+
+}
+
+
+geometry.setAttribute(
+
+    "position",
+
+    new THREE.BufferAttribute(
+        positions,
+        3
+    )
+
+);
+
+
+const material =
+new THREE.PointsMaterial({
+
+    color:0xffffff,
+
+    size:.025,
+
+    transparent:true,
+
+    opacity:.5,
+
+    depthWrite:false
+
+});
+
+
+const particles =
+new THREE.Points(
+    geometry,
+    material
+);
+
+
+scene.add(
+    particles
+);
+
+
+/* =====================================================
+   MOUSE LOOK
+===================================================== */
 
 let mouseX = 0;
 let mouseY = 0;
 
-let targetMouseX = 0;
-let targetMouseY = 0;
+let targetX = 0;
+let targetY = 0;
 
 
 window.addEventListener(
     "pointermove",
     e => {
 
-        targetMouseX =
+        targetX =
             e.clientX /
             window.innerWidth -
             .5;
 
-        targetMouseY =
+        targetY =
             e.clientY /
             window.innerHeight -
             .5;
@@ -1445,228 +1274,36 @@ window.addEventListener(
 );
 
 
-/* =========================================================
-   CARD PARALLAX
-========================================================= */
+/* =====================================================
+   CAMERA MOTION
+===================================================== */
 
-const cards =
-document.querySelectorAll(
-    ".info-card"
-);
+let cameraProgress = 0;
 
 
-cards.forEach(
-    (card,index) => {
+ScrollTrigger.create({
 
-        card.addEventListener(
-            "pointermove",
-            e => {
+    trigger:"#experience",
 
-                const rect =
-                    card.getBoundingClientRect();
+    start:"top top",
 
-                const x =
-                    e.clientX -
-                    rect.left -
-                    rect.width/2;
+    end:"bottom bottom",
 
-                const y =
-                    e.clientY -
-                    rect.top -
-                    rect.height/2;
+    scrub:1,
 
+    onUpdate:self=>{
 
-                gsap.to(
-                    card,
-                    {
-                        rotationY:
-                            x*.08,
-
-                        rotationX:
-                            -y*.08,
-
-                        duration:.35
-                    }
-                );
-
-            }
-        );
-
-
-        card.addEventListener(
-            "pointerleave",
-            () => {
-
-                gsap.to(
-                    card,
-                    {
-                        rotationY:0,
-                        rotationX:0,
-                        duration:.6
-                    }
-                );
-
-            }
-        );
+        cameraProgress =
+            self.progress;
 
     }
-);
-
-
-/* =========================================================
-   CARD SCROLL MOTION
-========================================================= */
-
-cards.forEach(
-    (card,index) => {
-
-        gsap.to(
-            card,
-            {
-                y:
-                    index % 2
-                    ? -130
-                    : 100,
-
-                opacity:
-                    .15,
-
-                scrollTrigger: {
-
-                    trigger: "#journey",
-
-                    start:
-                        `${15 + index*8}% top`,
-
-                    end:
-                        `${35 + index*8}% top`,
-
-                    scrub: true
-
-                }
-
-            }
-        );
-
-    }
-);
-
-
-/* =========================================================
-   TEXT STATES
-========================================================= */
-
-const title =
-document.querySelector(
-    "#mainTitle"
-);
-
-const subtitle =
-document.querySelector(
-    "#mainSubtitle"
-);
-
-
-function changeText(
-    newTitle,
-    newSubtitle
-){
-
-    gsap.to(
-        ".message",
-        {
-            opacity: 0,
-            filter: "blur(12px)",
-            duration: .25,
-
-            onComplete: () => {
-
-                title.textContent =
-                    newTitle;
-
-                subtitle.textContent =
-                    newSubtitle;
-
-
-                gsap.to(
-                    ".message",
-                    {
-                        opacity: 1,
-                        filter: "blur(0px)",
-                        duration: .5
-                    }
-                );
-
-            }
-        }
-    );
-
-}
-
-
-ScrollTrigger.create({
-
-    trigger: "#journey",
-
-    start: "18% top",
-
-    onEnter: () =>
-        changeText(
-            "DESCEND",
-            "the ruins are still breathing"
-        )
 
 });
 
 
-ScrollTrigger.create({
-
-    trigger: "#journey",
-
-    start: "40% top",
-
-    onEnter: () =>
-        changeText(
-            "THRESHOLD",
-            "something exists beyond the light"
-        )
-
-});
-
-
-ScrollTrigger.create({
-
-    trigger: "#journey",
-
-    start: "65% top",
-
-    onEnter: () =>
-        changeText(
-            "UNKNOWN",
-            "signal integrity failing"
-        )
-
-});
-
-
-ScrollTrigger.create({
-
-    trigger: "#journey",
-
-    start: "88% top",
-
-    onEnter: () =>
-        changeText(
-            "VOID",
-            "you have reached the other side"
-        )
-
-});
-
-
-/* =========================================================
-   RENDER LOOP
-========================================================= */
+/* =====================================================
+   ANIMATION
+===================================================== */
 
 const clock =
 new THREE.Clock();
@@ -1683,125 +1320,92 @@ function animate(){
         clock.getElapsedTime();
 
 
-    /* smooth mouse */
-
     mouseX +=
         (
-            targetMouseX -
+            targetX -
             mouseX
-        ) * .035;
+        )*.035;
 
 
     mouseY +=
         (
-            targetMouseY -
+            targetY -
             mouseY
-        ) * .035;
+        )*.035;
 
 
     /*
-        The visitor can look around
-        while travelling.
+        The camera subtly floats.
+
+        Mouse = looking around.
+
+        Scroll = cinematic journey.
     */
 
-    lookTarget.set(
-        camera.position.x +
-            mouseX * 2.2,
+    const floatX =
+        Math.sin(time*.25)*.03;
 
-        camera.position.y -
-            mouseY * 1.7,
-
-        camera.position.z - 10
-    );
+    const floatY =
+        Math.cos(time*.21)*.025;
 
 
-    camera.lookAt(
-        lookTarget
-    );
+    camera.position.x =
+        mouseX*.65 +
+        floatX;
+
+    camera.position.y =
+        -mouseY*.45 +
+        floatY;
+
+
+    camera.rotation.x =
+        -mouseY*.035;
+
+    camera.rotation.y =
+        mouseX*.035;
 
 
     /*
-        World breathing
+        Foreground debris moves toward
+        the visitor as the journey advances.
+
+        This creates the feeling that
+        you're actually travelling.
     */
 
-    rings.rotation.z =
-        time * .035;
+    rocks.forEach(
+        (rock,i)=>{
 
-
-    rings.rotation.x =
-        Math.sin(time*.2)*.08;
-
-
-    portalOuter.rotation.z =
-        time*.25;
-
-
-    portalGlow.intensity =
-        24 +
-        Math.sin(time*2.5)*8;
-
-
-    /*
-        Debris floats independently.
-    */
-
-    debris.children.forEach(
-        (d,i) => {
-
-            d.rotation.x +=
+            rock.rotation.x +=
                 .002 *
-                d.userData.speed;
-
-            d.rotation.y +=
-                .003 *
-                d.userData.speed;
-
-            d.position.y +=
-                Math.sin(
-                    time*.35+i
-                )*.0008;
-
-        }
-    );
-
-
-    /*
-        Foreground rocks slowly rotate.
-    */
-
-    rocks.children.forEach(
-        (rock,i) => {
+                rock.userData.speed;
 
             rock.rotation.y +=
-                .0004 *
-                (i%2 ? 1 : -1);
+                .003 *
+                rock.userData.speed;
+
+
+            /*
+                Subtle depth movement.
+            */
+
+            rock.position.x +=
+                mouseX*.001;
 
         }
     );
 
-
-    /*
-        Particle field
-    */
 
     particles.rotation.y =
         mouseX*.08;
 
     particles.rotation.x =
-        mouseY*.04;
+        mouseY*.035;
 
 
-    /*
-        Subtle camera floating.
-    */
-
-    camera.position.x +=
-        Math.sin(time*.18) *
-        .0008;
-
-    camera.position.y +=
-        Math.cos(time*.16) *
-        .0006;
+    red.intensity =
+        16 +
+        Math.sin(time*1.8)*4;
 
 
     renderer.render(
@@ -1815,19 +1419,252 @@ function animate(){
 animate();
 
 
-/* =========================================================
+/* =====================================================
+   CARD ANIMATION
+===================================================== */
+
+const cards =
+document.querySelectorAll(
+    ".card"
+);
+
+
+cards.forEach(
+    (card,index)=>{
+
+        gsap.from(
+            card,
+            {
+
+                opacity:0,
+
+                x:
+                    index%2
+                    ? 60
+                    : -60,
+
+                duration:1.2,
+
+                delay:
+                    index*.15,
+
+                ease:"power4.out"
+
+            }
+        );
+
+
+        card.addEventListener(
+            "pointermove",
+            e=>{
+
+                const rect =
+                    card.getBoundingClientRect();
+
+
+                const x =
+                    e.clientX -
+                    rect.left -
+                    rect.width/2;
+
+
+                const y =
+                    e.clientY -
+                    rect.top -
+                    rect.height/2;
+
+
+                gsap.to(
+                    card,
+                    {
+
+                        rotationY:
+                            x*.04,
+
+                        rotationX:
+                            -y*.04,
+
+                        duration:.3
+
+                    }
+                );
+
+            }
+        );
+
+
+        card.addEventListener(
+            "pointerleave",
+            ()=>{
+
+                gsap.to(
+                    card,
+                    {
+
+                        rotationX:0,
+
+                        rotationY:0,
+
+                        duration:.5
+
+                    }
+                );
+
+            }
+        );
+
+    }
+);
+
+
+/* =====================================================
+   TITLE STATES
+===================================================== */
+
+const title =
+document.querySelector(
+    "#title"
+);
+
+const subtitle =
+document.querySelector(
+    "#subtitle"
+);
+
+
+function state(
+    titleText,
+    subtitleText
+){
+
+    gsap.to(
+        ".center",
+        {
+
+            opacity:0,
+
+            filter:
+                "blur(12px)",
+
+            duration:.3,
+
+            onComplete:()=>{
+
+                title.textContent =
+                    titleText;
+
+                subtitle.textContent =
+                    subtitleText;
+
+
+                gsap.to(
+                    ".center",
+                    {
+
+                        opacity:.9,
+
+                        filter:
+                            "blur(0px)",
+
+                        duration:.5
+
+                    }
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+ScrollTrigger.create({
+
+    trigger:"#experience",
+
+    start:"20% top",
+
+    onEnter:()=>{
+
+        state(
+            "DESCEND",
+            "the ruins are still breathing"
+        );
+
+    }
+
+});
+
+
+ScrollTrigger.create({
+
+    trigger:"#experience",
+
+    start:"43% top",
+
+    onEnter:()=>{
+
+        state(
+            "THRESHOLD",
+            "something exists beyond the light"
+        );
+
+    }
+
+});
+
+
+ScrollTrigger.create({
+
+    trigger:"#experience",
+
+    start:"68% top",
+
+    onEnter:()=>{
+
+        state(
+            "UNKNOWN",
+            "signal integrity failing"
+        );
+
+    }
+
+});
+
+
+ScrollTrigger.create({
+
+    trigger:"#experience",
+
+    start:"88% top",
+
+    onEnter:()=>{
+
+        state(
+            "VOID",
+            "you have reached the other side"
+        );
+
+    }
+
+});
+
+
+/* =====================================================
    RESIZE
-========================================================= */
+===================================================== */
 
 window.addEventListener(
     "resize",
-    () => {
+    ()=>{
 
         camera.aspect =
             window.innerWidth /
             window.innerHeight;
 
         camera.updateProjectionMatrix();
+
 
         renderer.setSize(
             window.innerWidth,
